@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14362c">
+  <title>나의 크리스마스 유형 테스트</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", system-ui, sans-serif;
+      --pine: #173e33;
+      --paper: #fcf4e7;
+      --berry: #a22740;
+      --berry-dark: #811d32;
+      --ink-muted: #54625a;
+      --line: #dccabd;
+      --ease-out: cubic-bezier(.22, 1, .36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      padding: clamp(.75rem, 3vw, 2.75rem);
+      color: var(--pine);
+      background:
+        radial-gradient(circle at 16px 23px, #fdf6df18 1px, transparent 1.5px) 0 0 / 59px 61px,
+        radial-gradient(ellipse at 50% 5%, #2b5647, #14362c 57%, #102a23);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; }
+
+    .card {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+      width: min(100%, 61rem);
+      min-height: 32rem;
+      overflow: hidden;
+      border-radius: 1.65rem;
+      background: var(--paper);
+      box-shadow: 0 1.5rem 5rem #071b16a8;
+    }
+
+    .content {
+      display: grid;
+      align-items: center;
+      min-width: 0;
+      padding: clamp(1.6rem, 4.1vw, 3.6rem);
+    }
+
+    .meta {
+      display: inline-block;
+      padding: .38rem .78rem;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      color: var(--berry-dark);
+      background: #fff9ef;
+      font-size: .875rem;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin-top: 1rem;
+      font-size: clamp(2.25rem, 4.25vw, 3.6rem);
+      font-weight: 900;
+      letter-spacing: -.065em;
+      line-height: 1.13;
+    }
+
+    h1 span { display: block; color: var(--berry); }
+    h2 { font-weight: 850; letter-spacing: -.045em; line-height: 1.3; }
+
+    .intro-copy, .result-copy {
+      margin: 1.1rem 0 1.6rem;
+      color: var(--ink-muted);
+      line-height: 1.7;
+    }
+
+    .button {
+      min-height: 3rem;
+      padding: .65rem 1.2rem;
+      border: 1px solid transparent;
+      border-radius: .7rem;
+      font-weight: 750;
+      transition: background-color .18s ease, box-shadow .18s ease, transform .18s var(--ease-out);
+    }
+
+    .primary { color: #fff; background: var(--berry); }
+    .primary:hover:not(:disabled) { background: var(--berry-dark); }
+    .primary:disabled { color: #675951; background: #e8dcd1; }
+    .secondary { border-color: var(--line); color: var(--pine); background: transparent; }
+    .secondary:hover { background: #f0e4d8; }
+
+    .intro .primary, .result .primary {
+      min-height: 3.45rem;
+      padding-inline: 1.6rem;
+      box-shadow: 0 .35rem .9rem #a2274038;
+    }
+
+    @media (hover: hover) {
+      .button:hover:not(:disabled) { transform: translateY(-2px); }
+    }
+    .button:active:not(:disabled) { transform: translateY(1px) scale(.98); }
+
+    :focus-visible, .choice input:focus-visible + .choice-body {
+      outline: 3px solid var(--pine);
+      outline-offset: 3px;
+    }
+
+    .question-heading:focus, .result-title:focus { outline: none; }
+
+    .progress-label {
+      display: block;
+      margin-bottom: .45rem;
+      color: var(--berry-dark);
+      font-size: .875rem;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress {
+      height: .45rem;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #eadbd0;
+    }
+
+    .progress-fill {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--berry), #c84f5e);
+      transform: scaleX(var(--progress, 0));
+      transform-origin: left center;
+      transition: transform .45s var(--ease-out);
+    }
+
+    .question-heading {
+      margin: 1.3rem 0 1.05rem;
+      font-size: clamp(1.4rem, 2.8vw, 1.9rem);
+    }
+
+    .choices {
+      display: grid;
+      gap: .55rem;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .intro, .result, .choice, .question-heading > span {
+      animation: rise-in .34s var(--ease-out) both;
+    }
+
+    @keyframes rise-in {
+      from { opacity: 0; transform: translateY(.65rem); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .question-heading > span { display: block; }
+    .choice { position: relative; cursor: pointer; }
+    .choice:nth-child(2) { animation-delay: 30ms; }
+    .choice:nth-child(3) { animation-delay: 60ms; }
+    .choice:nth-child(4) { animation-delay: 90ms; }
+    .choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+    .choice-body {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: .68rem;
+      min-height: 3.2rem;
+      padding: .55rem .7rem;
+      border: 1px solid var(--line);
+      border-radius: .72rem;
+      background: #fffbf4;
+      line-height: 1.4;
+      transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+
+    .choice-letter {
+      display: grid;
+      place-items: center;
+      width: 1.65rem;
+      aspect-ratio: 1;
+      border-radius: .36rem;
+      color: var(--berry-dark);
+      background: #f4e6dc;
+      font-size: .875rem;
+      font-weight: 800;
+    }
+
+    .choice-mark {
+      display: grid;
+      place-items: center;
+      width: 1.15rem;
+      aspect-ratio: 1;
+      border: 1px solid #aa9181;
+      border-radius: 50%;
+      transition: background-color .18s ease, border-color .18s ease;
+    }
+
+    .choice-mark::after {
+      width: .3rem;
+      height: .55rem;
+      margin-top: -.13rem;
+      border: solid #fff;
+      border-width: 0 .125rem .125rem 0;
+      opacity: 0;
+      transform: rotate(42deg) scale(.45);
+      transition: opacity .16s ease, transform .28s cubic-bezier(.18, 1.6, .5, 1);
+      content: "";
+    }
+
+    .choice:hover .choice-body { border-color: #ae7d77; }
+    .choice input:checked + .choice-body {
+      border-color: var(--berry);
+      background: #f9e7e7;
+      box-shadow: 0 .18rem .65rem #a227401c;
+    }
+    .choice input:checked + .choice-body .choice-mark {
+      border-color: var(--berry);
+      background: var(--berry);
+    }
+    .choice input:checked + .choice-body .choice-mark::after {
+      opacity: 1;
+      transform: rotate(42deg) scale(1);
+    }
+
+    .navigation {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: .6rem;
+      margin-top: 1.15rem;
+    }
+
+    .result-title { font-size: clamp(2rem, 4vw, 3.25rem); color: var(--berry-dark); }
+    .activities {
+      margin: 0 0 1.5rem;
+      padding: 1rem 1.15rem;
+      border: 1px solid var(--line);
+      border-radius: .85rem;
+      background: #fff9ef;
+    }
+    .activities h3 { font-size: 1rem; }
+    .activities ul { margin: .52rem 0 0; padding-left: 1.2rem; line-height: 1.6; }
+    .activities li + li { margin-top: .28rem; }
+    .activities li::marker { color: var(--berry); }
+
+    /* 눈이 내리는 스노글로브 */
+    .art {
+      --art-light: #bd4659;
+      --art-dark: #85283e;
+      position: relative;
+      display: grid;
+      place-items: center;
+      isolation: isolate;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 2px 2px, #ffe6c42b 1px, transparent 1.5px) 0 0 / 21px 21px,
+        radial-gradient(ellipse at 50% 39%, var(--art-light), var(--art-dark) 75%);
+    }
+    .art[data-type="home"] { --art-light: #5a8273; --art-dark: #245145; }
+    .art[data-type="party"] { --art-light: #a45387; --art-dark: #6e2d5c; }
+    .art[data-type="romantic"] { --art-light: #d36a80; --art-dark: #8d304d; }
+    .art[data-type="travel"] { --art-light: #5c83b0; --art-dark: #293f70; }
+
+    .art::before {
+      position: absolute;
+      z-index: -1;
+      inset: .95rem;
+      border: 1px solid #ffe1b772;
+      border-radius: 1rem;
+      content: "";
+    }
+
+    .scene { position: relative; z-index: 1; width: min(85%, 21.75rem); aspect-ratio: 1; }
+    .star {
+      position: absolute;
+      width: 8%;
+      aspect-ratio: 1;
+      background: #ffdf9c;
+      clip-path: polygon(50% 0, 60% 39%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 39%);
+      animation: twinkle 3.6s ease-in-out infinite;
+    }
+    .star-left { top: 19%; left: 4%; }
+    .star-right { top: 28%; right: 2%; width: 10%; animation-delay: -1.2s; }
+    .star-small { top: 62%; right: 8%; width: 5%; animation-delay: -2.3s; }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: .63; transform: scale(.85); }
+      50% { opacity: 1; transform: scale(1.16); }
+    }
+
+    .globe {
+      position: absolute;
+      top: 6%;
+      left: 13%;
+      width: 74%;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border: .24rem solid #fff7e5;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 24% 38%, #fff 1.5%, transparent 2%),
+        radial-gradient(circle at 74% 28%, #fff 1.1%, transparent 1.6%),
+        radial-gradient(circle at 83% 59%, #fff 1.3%, transparent 1.8%),
+        radial-gradient(circle at 19% 67%, #fff 1.1%, transparent 1.6%),
+        radial-gradient(circle at 41% 20%, #fbfff4, #b2d4ce 75%, #84b1a7);
+      box-shadow: 0 .7rem 1.8rem #281a254d, 0 0 2.2rem #ffd98947, inset 0 0 1rem #fff6dc9e;
+    }
+
+    .globe::before, .globe::after {
+      position: absolute;
+      border-radius: 50%;
+      content: "";
+    }
+    .globe::before {
+      inset: 8% 8% 28%;
+      border-top: .2rem solid #fff9;
+      transform: rotate(-28deg);
+    }
+    .globe::after { right: -10%; bottom: -11%; left: -10%; height: 35%; background: #fff9ec; }
+
+    .tree {
+      position: absolute;
+      z-index: 1;
+      inset: 16% 18% 11%;
+    }
+    .tree::before {
+      position: absolute;
+      bottom: 0;
+      left: 45%;
+      width: 10%;
+      height: 27%;
+      border-radius: .1rem;
+      background: #805741;
+      content: "";
+    }
+    .branch {
+      position: absolute;
+      left: 50%;
+      height: 53%;
+      transform: translateX(-50%);
+      clip-path: polygon(50% 0, 100% 92%, 86% 100%, 65% 96%, 50% 100%, 34% 96%, 14% 100%, 0 92%);
+    }
+    .branch-bottom { bottom: 9%; width: 100%; background: #215748; }
+    .branch-middle { bottom: 28%; width: 82%; background: #2c6c55; }
+    .branch-top { bottom: 46%; width: 61%; background: #387f64; }
+    .topper { top: -6%; left: 41%; width: 18%; background: #e0a440; animation-delay: -.6s; }
+    .bauble {
+      position: absolute;
+      top: var(--y);
+      left: var(--x);
+      width: 7%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--color, #b72b45);
+      box-shadow: inset 1px 1px #fff6;
+    }
+
+    .base {
+      position: absolute;
+      top: 76%;
+      left: 18%;
+      width: 64%;
+      height: 15%;
+      border-radius: .65rem .65rem 1rem 1rem;
+      background: linear-gradient(#f7cc91, #bf804e 16%, #a0613b 85%, #804e35);
+      box-shadow: 0 .55rem .95rem #281a2566;
+    }
+    .base::after {
+      position: absolute;
+      inset: 41% 31%;
+      border-radius: 99px;
+      background: #fbd59c;
+      content: "";
+    }
+
+    .result-symbol {
+      position: absolute;
+      z-index: 1;
+      inset: 0 0 10%;
+      display: none;
+      place-items: center;
+      font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+      font-size: clamp(3.6rem, 8vw, 6.4rem);
+    }
+    .card[data-screen="result"] .tree { display: none; }
+    .card[data-screen="result"] .result-symbol {
+      display: grid;
+      animation: symbol-in .55s cubic-bezier(.18, 1.25, .45, 1) both;
+    }
+
+    @keyframes symbol-in {
+      from { opacity: 0; transform: scale(.55) rotate(-12deg); }
+      to { opacity: 1; transform: scale(1) rotate(0); }
+    }
+
+    /* 스노글로브 안팎의 눈과 결과 화면의 색종이 */
+    .snowfall, .celebration {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .globe .snowfall { z-index: 2; }
+    .card[data-screen="quiz"] .snowfall { opacity: .56; }
+
+    .flake {
+      position: absolute;
+      top: -.5rem;
+      left: var(--left);
+      width: var(--size);
+      height: 100%;
+      opacity: var(--opacity);
+      animation: snow-fall var(--duration) linear var(--delay) infinite;
+    }
+
+    .flake::before {
+      position: absolute;
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #fff9ed;
+      box-shadow: 0 0 .35rem #fffb;
+      content: "";
+    }
+
+    @keyframes snow-fall {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(var(--drift), 108%, 0); }
+    }
+
+    .celebration { z-index: 3; }
+    .confetti {
+      position: absolute;
+      top: 43%;
+      left: 50%;
+      width: .4rem;
+      height: .65rem;
+      border-radius: .13rem;
+      background: var(--color);
+      animation: confetti-burst 1s var(--ease-out) var(--delay) both;
+    }
+    .confetti:nth-child(3n) { height: .4rem; border-radius: 50%; }
+
+    @keyframes confetti-burst {
+      0% { opacity: 0; transform: scale(.35); }
+      15% { opacity: 1; }
+      72% { opacity: 1; transform: translate3d(var(--x), var(--y), 0) rotate(var(--spin)); }
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--x), calc(var(--y) + 1.9rem), 0) rotate(calc(var(--spin) + 35deg));
+      }
+    }
+
+    .effects-toggle {
+      position: absolute;
+      z-index: 4;
+      top: 1.5rem;
+      right: 1.5rem;
+      display: grid;
+      place-items: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      padding: 0;
+      border: 1px solid #fff5d88c;
+      border-radius: 50%;
+      color: #fff4d5;
+      background: #24142d40;
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+    .effects-toggle:hover { background: #24142d70; }
+    .effects-toggle:focus-visible { outline-color: #fff4d5; }
+    .effects-toggle[aria-pressed="false"]::after {
+      position: absolute;
+      width: 62%;
+      height: 2px;
+      border-radius: 99px;
+      background: currentColor;
+      transform: rotate(-44deg);
+      content: "";
+    }
+    .art[data-effects="off"] .snowfall { display: none; }
+    .art[data-effects="off"] .star,
+    .card[data-screen="result"] .art[data-effects="off"] .result-symbol { animation: none; }
+
+    @media (max-width: 45rem) {
+      .card { grid-template-columns: minmax(0, 1fr); width: min(100%, 32rem); min-height: 0; }
+      .content { padding: 1.6rem; }
+      .art { grid-row: 1; min-height: 14.5rem; }
+      .art::before { inset: .65rem; }
+      .effects-toggle { top: 1rem; right: 1rem; }
+      .scene { width: min(76%, 13.25rem); }
+      h1 { font-size: clamp(2rem, 8.6vw, 2.85rem); }
+      .intro .primary, .result .primary { width: 100%; }
+      .card[data-screen="quiz"] .art { display: none; }
+      .card[data-screen="result"] .art { min-height: 11rem; }
+      .card[data-screen="result"] .scene { width: min(70%, 10.5rem); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .button:hover:not(:disabled), .button:active:not(:disabled) { transform: none; }
+      .snowfall, .celebration, .effects-toggle { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" id="card" data-screen="intro">
+    <div class="content">
+      <section class="intro" id="intro" aria-labelledby="intro-title">
+        <p class="meta">5문항 · 약 1분</p>
+        <h1 id="intro-title">나의 크리스마스 <span>유형 테스트</span></h1>
+        <p class="intro-copy">기말고사가 끝난 12월, 어디서 누구와 보내고 싶나요? 끌리는 답을 골라 나만의 크리스마스 취향을 알아봐요.</p>
+        <button class="button primary" id="start" type="button">테스트 시작</button>
+        <noscript><p>브라우저에서 자바스크립트를 켜면 테스트를 시작할 수 있어요.</p></noscript>
+      </section>
+
+      <section id="quiz" aria-labelledby="question-title" hidden>
+        <span class="progress-label" id="progress-label"></span>
+        <div class="progress" id="progress" role="progressbar" aria-label="문항 진행률" aria-valuemin="0">
+          <span class="progress-fill" aria-hidden="true"></span>
+        </div>
+        <h2 class="question-heading" id="question-title" tabindex="-1"></h2>
+        <form id="quiz-form">
+          <fieldset class="choices" id="choices" aria-labelledby="question-title"></fieldset>
+          <div class="navigation">
+            <button class="button secondary" id="back" type="button">처음 화면</button>
+            <button class="button primary" id="next" type="submit" disabled>다음 문항</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="result" id="result" aria-labelledby="result-title" hidden>
+        <h2 class="result-title" id="result-title" tabindex="-1"></h2>
+        <p class="result-copy" id="result-copy"></p>
+        <div class="activities">
+          <h3>추천 크리스마스 활동</h3>
+          <ul id="activity-list"></ul>
+        </div>
+        <button class="button primary" id="restart" type="button">다시 시작하기</button>
+      </section>
+    </div>
+
+    <div class="art" id="art">
+      <div class="snowfall" aria-hidden="true"></div>
+      <div class="scene" aria-hidden="true">
+        <span class="star star-left"></span>
+        <span class="star star-right"></span>
+        <span class="star star-small"></span>
+        <div class="globe">
+          <div class="tree">
+            <span class="branch branch-bottom"></span>
+            <span class="branch branch-middle"></span>
+            <span class="branch branch-top"></span>
+            <span class="star topper"></span>
+            <span class="bauble" style="--x:44%; --y:31%"></span>
+            <span class="bauble" style="--x:58%; --y:46%; --color:#f1c064"></span>
+            <span class="bauble" style="--x:31%; --y:58%; --color:#f1c064"></span>
+            <span class="bauble" style="--x:61%; --y:72%"></span>
+            <span class="bauble" style="--x:43%; --y:76%; --color:#ffe2a3"></span>
+          </div>
+          <span class="result-symbol" id="result-symbol"></span>
+          <div class="snowfall"></div>
+        </div>
+        <div class="base"></div>
+      </div>
+      <div class="celebration" id="celebration" aria-hidden="true"></div>
+      <button class="effects-toggle" id="effects-toggle" type="button" aria-label="배경 효과" aria-pressed="true" title="배경 효과 켜기 또는 끄기" hidden>
+        <span aria-hidden="true">❄︎</span>
+      </button>
+    </div>
+  </main>
+
+  <template id="choice-template">
+    <label class="choice">
+      <input type="radio" name="answer" required>
+      <span class="choice-body">
+        <span class="choice-letter" aria-hidden="true"></span>
+        <span class="choice-text"></span>
+        <span class="choice-mark" aria-hidden="true"></span>
+      </span>
+    </label>
+  </template>
+
+  <script>
+    const questions = [
+      {
+        prompt: "기말고사가 끝났어요. 크리스마스 아침에 가장 하고 싶은 일은?",
+        options: [
+          ["home", "알람을 끄고 이불 속에서 더 뒹굴기"],
+          ["party", "친구들 깨워서 브런치 먹으러 가기"],
+          ["romantic", "보고 싶은 사람에게 안부 메시지 보내기"],
+          ["travel", "가방 챙겨서 첫 기차 타고 떠나기"]
+        ]
+      },
+      {
+        prompt: "친구가 단톡방에 ‘크리스마스에 뭐 할까?’라고 물었어요. 내 답은?",
+        options: [
+          ["party", "다 모여! 보드게임이랑 선물 교환 하자"],
+          ["travel", "눈 오는 곳 찾아서 당일치기로 다녀오자"],
+          ["home", "우리 집에서 배달 시켜서 영화 볼래?"],
+          ["romantic", "조명 예쁜 카페에서 느긋하게 얘기하자"]
+        ]
+      },
+      {
+        prompt: "트리 아래 선물 하나를 열 수 있어요. 어떤 선물이 가장 반가워요?",
+        options: [
+          ["romantic", "같이 찍은 사진을 붙인 손편지"],
+          ["home", "포근한 담요와 코코아 세트"],
+          ["travel", "겨울 바다로 가는 왕복 기차표"],
+          ["party", "친구들과 바로 플레이할 새 보드게임"]
+        ]
+      },
+      {
+        prompt: "크리스마스 사진을 딱 한 장만 남긴다면?",
+        options: [
+          ["travel", "눈이 소복이 쌓인 낯선 골목"],
+          ["romantic", "트리 조명 아래 소중한 사람과 찍은 사진"],
+          ["party", "케이크 앞에서 친구들이랑 찍은 단체 사진"],
+          ["home", "내가 만든 쿠키와 머그잔이 놓인 식탁"]
+        ]
+      },
+      {
+        prompt: "크리스마스가 끝날 때, 어떤 한마디를 하고 싶어요?",
+        options: [
+          ["romantic", "같이 걸었던 그 길, 오래 기억날 것 같아."],
+          ["travel", "여기 오길 잘했다. 다음엔 어디 가지?"],
+          ["home", "오늘은 진짜 푹 쉬었다."],
+          ["party", "이렇게 웃어본 게 얼마 만이야?"]
+        ]
+      }
+    ];
+
+    const results = {
+      home: {
+        title: "집콕 힐링형",
+        symbol: "☕",
+        description: "종강한 날의 해방감을 느긋하게 즐기는 타입이에요. 따뜻한 한 잔과 좋아하는 영화만 있어도 집이 크리스마스 명당이 돼요.",
+        activities: ["코코아를 만들어 담요 속에서 영화 보기", "냉동생지로 미니 쿠키 굽기", "좋아하는 캐럴 들으며 내 방 꾸미기"]
+      },
+      party: {
+        title: "파티 인싸형",
+        symbol: "🎉",
+        description: "오랜만에 친구들을 모을 핑계가 생기면 신나는 타입이에요. 서로 웃긴 얘기를 늘어놓다 보면 파티가 저절로 시작돼요.",
+        activities: ["1만 원 한도로 랜덤 선물 교환하기", "각자 간식을 가져와서 보드게임 하기", "친구들과 크리스마스 네 컷 찍기"]
+      },
+      romantic: {
+        title: "로맨틱 감성형",
+        symbol: "💌",
+        description: "작은 조명과 다정한 한마디를 오래 기억하는 타입이에요. 마음이 통하는 사람과 천천히 걷는 시간이 크리스마스의 하이라이트예요.",
+        activities: ["따뜻한 음료를 들고 트리 조명 산책하기", "고마운 사람에게 손편지 건네기", "함께 들을 크리스마스 플레이리스트 만들기"]
+      },
+      travel: {
+        title: "겨울 여행형",
+        symbol: "🚆",
+        description: "찬 공기를 마시며 새로운 풍경을 보는 순간이 설레는 타입이에요. 가까운 곳이어도 처음 가는 길이면 충분히 여행 기분이 나요.",
+        activities: ["기차로 겨울 바다 당일치기 다녀오기", "근교의 조명 축제나 크리스마스 마켓 둘러보기", "처음 가는 동네에서 겨울 풍경 사진 남기기"]
+      }
+    };
+
+    const card = document.querySelector("#card");
+    const art = document.querySelector("#art");
+    const celebration = document.querySelector("#celebration");
+    const effectsToggle = document.querySelector("#effects-toggle");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sections = card.querySelectorAll("section");
+    const start = document.querySelector("#start");
+    const progress = document.querySelector("#progress");
+    const progressLabel = document.querySelector("#progress-label");
+    const questionTitle = document.querySelector("#question-title");
+    const form = document.querySelector("#quiz-form");
+    const choices = document.querySelector("#choices");
+    const template = document.querySelector("#choice-template");
+    const back = document.querySelector("#back");
+    const next = document.querySelector("#next");
+    const resultTitle = document.querySelector("#result-title");
+    const resultCopy = document.querySelector("#result-copy");
+    const resultSymbol = document.querySelector("#result-symbol");
+    const activityList = document.querySelector("#activity-list");
+
+    let questionIndex = 0;
+    let answers = [];
+
+    function showScreen(screen, focusTarget) {
+      card.dataset.screen = screen;
+      for (const section of sections) section.hidden = section.id !== screen;
+      focusTarget.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+
+    function renderQuestion() {
+      const question = questions[questionIndex];
+      const number = questionIndex + 1;
+      progress.setAttribute("aria-valuemax", questions.length);
+      progress.setAttribute("aria-valuenow", number);
+      progress.setAttribute("aria-valuetext", `전체 ${questions.length}문항 중 ${number}번째 문항`);
+      progress.style.setProperty("--progress", number / questions.length);
+      progressLabel.textContent = `${number} / ${questions.length} 문항`;
+      const prompt = document.createElement("span");
+      prompt.textContent = question.prompt;
+      questionTitle.replaceChildren(prompt);
+
+      const options = question.options.map(([type, text], index) => {
+        const option = template.content.cloneNode(true);
+        const input = option.querySelector("input");
+        input.value = type;
+        input.checked = answers[questionIndex] === type;
+        option.querySelector(".choice-letter").textContent = "ABCD"[index];
+        option.querySelector(".choice-text").textContent = text;
+        return option;
+      });
+      choices.replaceChildren(...options);
+      back.textContent = questionIndex === 0 ? "처음 화면" : "이전 문항";
+      next.textContent = number === questions.length ? "결과 보기" : "다음 문항";
+      next.disabled = answers[questionIndex] === null;
+      showScreen("quiz", questionTitle);
+    }
+
+    function startQuiz() {
+      questionIndex = 0;
+      answers = Array(questions.length).fill(null);
+      delete art.dataset.type;
+      celebration.replaceChildren();
+      renderQuestion();
+    }
+
+    function addSnowfall(area, count) {
+      const flakes = Array.from({ length: count }, (_, index) => {
+        const flake = document.createElement("span");
+        const duration = 5 + Math.random() * 5;
+        flake.className = "flake";
+        flake.style.setProperty("--left", `${(index + Math.random()) / count * 100}%`);
+        flake.style.setProperty("--size", `${2 + Math.random() * 3}px`);
+        flake.style.setProperty("--duration", `${duration}s`);
+        flake.style.setProperty("--delay", `${-Math.random() * duration}s`);
+        flake.style.setProperty("--drift", `${Math.random() * 40 - 20}px`);
+        flake.style.setProperty("--opacity", `${.42 + Math.random() * .52}`);
+        return flake;
+      });
+      area.append(...flakes);
+    }
+
+    function burstConfetti() {
+      const colors = ["#fce29d", "#fff8e8", "#f6a1b6", "#8cdbbc", "#f68e64"];
+      const radius = Math.min(174, art.clientWidth * .44, art.clientHeight * .57);
+      const count = 24;
+      const pieces = Array.from({ length: count }, (_, index) => {
+        const piece = document.createElement("span");
+        const angle = index / count * Math.PI * 2;
+        const distance = radius * (.48 + Math.random() * .52);
+        piece.className = "confetti";
+        piece.style.setProperty("--x", `${Math.cos(angle) * distance}px`);
+        piece.style.setProperty("--y", `${Math.sin(angle) * distance}px`);
+        piece.style.setProperty("--spin", `${Math.random() * 440 - 220}deg`);
+        piece.style.setProperty("--delay", `${index * 3}ms`);
+        piece.style.setProperty("--color", colors[index % colors.length]);
+        return piece;
+      });
+      celebration.replaceChildren(...pieces);
+    }
+
+    function getResultType(selectedTypes) {
+      const scores = { home: 0, party: 0, romantic: 0, travel: 0 };
+      for (const type of selectedTypes) scores[type] += 1;
+      const maxScore = Math.max(...Object.values(scores));
+
+      // 동점이면 공동 1위 유형 중 문항 번호가 가장 큰 답변을 사용합니다.
+      return [...selectedTypes].reverse().find(type => scores[type] === maxScore);
+    }
+
+    function showResult() {
+      const type = getResultType(answers);
+      const result = results[type];
+      art.dataset.type = type;
+      resultTitle.textContent = result.title;
+      resultCopy.textContent = result.description;
+      resultSymbol.textContent = result.symbol;
+      activityList.replaceChildren(...result.activities.map(activity => {
+        const item = document.createElement("li");
+        item.textContent = activity;
+        return item;
+      }));
+      showScreen("result", resultTitle);
+      if (!reducedMotion.matches && art.dataset.effects !== "off") burstConfetti();
+    }
+
+    addSnowfall(art.querySelector(".snowfall"), 24);
+    addSnowfall(art.querySelector(".globe .snowfall"), 14);
+    effectsToggle.hidden = false;
+
+    effectsToggle.addEventListener("click", () => {
+      const enabled = effectsToggle.getAttribute("aria-pressed") !== "true";
+      effectsToggle.setAttribute("aria-pressed", String(enabled));
+      art.dataset.effects = enabled ? "on" : "off";
+      if (!enabled) celebration.replaceChildren();
+    });
+
+    start.addEventListener("click", startQuiz);
+    document.querySelector("#restart").addEventListener("click", startQuiz);
+
+    choices.addEventListener("change", event => {
+      answers[questionIndex] = event.target.value;
+      next.disabled = false;
+    });
+
+    back.addEventListener("click", () => {
+      if (questionIndex === 0) {
+        showScreen("intro", start);
+        return;
+      }
+      questionIndex -= 1;
+      renderQuestion();
+    });
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      if (answers[questionIndex] === null) return;
+      if (questionIndex === questions.length - 1) {
+        showResult();
+        return;
+      }
+      questionIndex += 1;
+      renderQuestion();
+    });
+  </script>
+</body>
+</html>
